@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#05050a">
+  <meta name="description" content="Портфолио Python-разработчика: Telegram-боты и автоматизация.">
+  <title>not_me</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05050a;
+      --text: #e8e8f0;
+      --muted: #9898aa;
+      --accent: #ff8a3d;
+      --line: rgba(255, 255, 255, .1);
+      --panel: rgba(12, 12, 20, .68);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 42%, transparent 0 20%, rgba(5, 5, 10, .08) 48%, rgba(5, 5, 10, .72) 100%);
+    }
+
+    #space {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+      touch-action: none;
+    }
+
+    a { color: inherit; text-decoration: none; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 24px clamp(22px, 5vw, 76px);
+      background: linear-gradient(to bottom, rgba(5, 5, 10, .78), transparent);
+    }
+
+    .logo {
+      font: 500 .8rem/1 Space Grotesk, sans-serif;
+      letter-spacing: .3em;
+    }
+
+    .nav-links { display: flex; gap: clamp(18px, 3vw, 42px); }
+    .nav-links a {
+      color: var(--muted);
+      font-size: .76rem;
+      transition: color .25s ease;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    .hero {
+      min-height: 100svh;
+      display: grid;
+      place-items: center;
+      padding: 110px 24px 80px;
+      text-align: center;
+    }
+
+    .hero-inner {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+      text-shadow: 0 2px 30px rgba(0, 0, 0, .85);
+    }
+
+    .eyebrow {
+      margin: 0 0 18px;
+      color: var(--accent);
+      font: 500 .68rem/1 Space Grotesk, sans-serif;
+      letter-spacing: .42em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font: 300 clamp(4rem, 13vw, 10rem)/.82 Space Grotesk, sans-serif;
+      letter-spacing: .11em;
+      transform: translateX(.055em);
+    }
+
+    .subtitle {
+      margin: clamp(24px, 4vw, 40px) 0 34px;
+      color: rgba(232, 232, 240, .82);
+      font: 300 clamp(.85rem, 1.6vw, 1.08rem)/1.6 Space Grotesk, sans-serif;
+      letter-spacing: .11em;
+    }
+
+    .button {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 13px;
+      padding: 14px 21px;
+      border: 1px solid rgba(255, 138, 61, .56);
+      border-radius: 999px;
+      background: rgba(8, 8, 14, .34);
+      color: var(--text);
+      font-size: .78rem;
+      letter-spacing: .12em;
+      backdrop-filter: blur(12px);
+      transition: background .25s, box-shadow .25s, transform .25s;
+    }
+    .button::after { content: "↓"; color: var(--accent); font-size: 1rem; }
+    .button:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 138, 61, .1);
+      box-shadow: 0 0 32px rgba(255, 105, 35, .18);
+    }
+
+    .hint {
+      position: absolute;
+      bottom: 24px;
+      left: 50%;
+      z-index: 5;
+      transform: translateX(-50%);
+      width: max-content;
+      color: rgba(232, 232, 240, .48);
+      font-size: .66rem;
+      letter-spacing: .08em;
+      transition: opacity .5s, transform .5s;
+      pointer-events: none;
+    }
+    .hint.hidden { opacity: 0; transform: translate(-50%, 8px); }
+
+    main { position: relative; z-index: 3; }
+    .content-shell {
+      background: linear-gradient(to bottom, rgba(5, 5, 10, .08), rgba(5, 5, 10, .84) 9%, #05050a 25%);
+    }
+
+    section {
+      width: min(1120px, calc(100% - 44px));
+      margin: 0 auto;
+      padding: clamp(90px, 13vw, 170px) 0;
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 31px;
+      color: var(--accent);
+      font: 500 .68rem/1 Space Grotesk, sans-serif;
+      letter-spacing: .24em;
+      text-transform: uppercase;
+    }
+    .section-label::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+
+    h2 {
+      max-width: 900px;
+      margin: 0;
+      font: 300 clamp(2.3rem, 6vw, 5.4rem)/1.05 Space Grotesk, sans-serif;
+      letter-spacing: -.045em;
+    }
+
+    .lead {
+      max-width: 690px;
+      margin: 34px 0 0 auto;
+      color: var(--muted);
+      font-size: clamp(1rem, 1.6vw, 1.22rem);
+      line-height: 1.85;
+    }
+    .lead strong { color: var(--text); font-weight: 400; }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+      margin-top: 58px;
+    }
+
+    .project-card {
+      position: relative;
+      min-height: 330px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      padding: clamp(26px, 4vw, 44px);
+      border: 1px solid var(--line);
+      border-radius: 22px;
+      background: var(--panel);
+      backdrop-filter: blur(18px);
+      transition: transform .35s ease, border-color .35s ease, box-shadow .35s ease;
+    }
+    .project-card::before {
+      content: "";
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      top: -130px;
+      right: -100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 138, 61, .18), transparent 68%);
+      opacity: 0;
+      transition: opacity .35s ease;
+    }
+    .project-card:hover {
+      transform: translateY(-7px);
+      border-color: rgba(255, 138, 61, .35);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .35), 0 0 35px rgba(255, 110, 35, .07);
+    }
+    .project-card:hover::before { opacity: 1; }
+    .project-number { position: absolute; top: 30px; left: 32px; color: #696979; font: .7rem Space Grotesk; }
+    .project-card h3 { margin: 0 0 13px; font: 400 clamp(1.35rem, 3vw, 2rem) Space Grotesk; }
+    .project-card p { max-width: 480px; margin: 0; color: var(--muted); font-size: .9rem; line-height: 1.7; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .tags span { padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: #b8b8c5; font-size: .66rem; }
+
+    .skills-wrap {
+      display: grid;
+      grid-template-columns: .8fr 1.2fr;
+      gap: clamp(50px, 10vw, 130px);
+      align-items: start;
+    }
+    .skill-list { border-top: 1px solid var(--line); }
+    .skill-row {
+      display: grid;
+      grid-template-columns: 36px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 24px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .skill-row .num { color: var(--accent); font: .66rem Space Grotesk; }
+    .skill-row .name { font: 400 clamp(1rem, 2vw, 1.28rem) Space Grotesk; }
+    .skill-row .note { color: var(--muted); font-size: .72rem; }
+
+    #contact { text-align: center; padding-bottom: 130px; }
+    #contact h2 { margin-inline: auto; }
+    .contact-copy { margin: 25px auto 42px; color: var(--muted); line-height: 1.7; }
+    .contact-link {
+      display: inline-block;
+      position: relative;
+      font: 300 clamp(1.35rem, 4vw, 3rem) Space Grotesk;
+      letter-spacing: -.02em;
+    }
+    .contact-link::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -8px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(.2);
+      transition: transform .35s;
+    }
+    .contact-link:hover::after { transform: scaleX(1); }
+
+    footer {
+      display: flex;
+      justify-content: space-between;
+      width: min(1120px, calc(100% - 44px));
+      margin: 0 auto;
+      padding: 25px 0 36px;
+      border-top: 1px solid var(--line);
+      color: #686875;
+      font-size: .66rem;
+      letter-spacing: .08em;
+    }
+
+    .noscript {
+      position: fixed;
+      inset: auto 20px 20px;
+      z-index: 30;
+      padding: 14px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      text-align: center;
+    }
+
+    @media (max-width: 760px) {
+      .nav-links a:not(:last-child) { display: none; }
+      h1 { font-size: clamp(3.5rem, 18vw, 6rem); }
+      .subtitle { max-width: 290px; margin-inline: auto; }
+      .hint { font-size: .58rem; }
+      .project-grid, .skills-wrap { grid-template-columns: 1fr; }
+      .project-card { min-height: 285px; }
+      .skills-wrap { gap: 54px; }
+      .skill-row .note { display: none; }
+      footer { gap: 18px; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.164.1/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.164.1/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="space" aria-hidden="true"></canvas>
+
+  <nav class="nav" aria-label="Основная навигация">
+    <a class="logo" href="#top"></a>
+    <div class="nav-links">
+      <a href="#about">Обо мне</a>
+      <a href="#projects">Проекты</a>
+      <a href="#skills">Навыки</a>
+      <a href="#contact">Контакты</a>
+    </div>
+  </nav>
+
+  <header class="hero" id="top">
+    <div class="hero-inner">
+      <p class="eyebrow">Backend developer</p>
+      <h1></h1>
+      <p class="subtitle">Python · Telegram-боты · Автоматизация</p>
+      <a class="button" href="#projects">Проекты</a>
+    </div>
+    <div class="hint" id="hint">Перетащи, чтобы вращать · Колесо, чтобы приблизить</div>
+  </header>
+
+  <main class="content-shell">
+    <section id="about">
+      <div class="section-label">Обо мне</div>
+      <h2>Превращаю сложные процессы в простые цифровые системы.</h2>
+      <p class="lead">Разрабатываю <strong>надёжные Python-сервисы</strong>, Telegram-ботов и инструменты автоматизации. Продумываю архитектуру, интерфейс и путь пользователя — от первой команды до стабильной работы в продакшене.</p>
+    </section>
+
+    <section id="projects">
+      <div class="section-label">Избранные проекты</div>
+      <h2>Решения, которые работают, пока вы занимаетесь главным.</h2>
+      <div class="project-grid">
+        <article class="project-card">
+          <span class="project-number">01</span>
+          <h3>Commerce Bot</h3>
+          <p>Telegram-магазин с каталогом, автодоставкой цифровых товаров, платежами и административной панелью.</p>
+          <div class="tags"><span>Python</span><span>aiogram</span><span>PostgreSQL</span><span>Payments</span></div>
+        </article>
+        <article class="project-card">
+          <span class="project-number">02</span>
+          <h3>Market Pulse</h3>
+          <p>Сервис мониторинга крипторынка: собирает котировки, отслеживает условия и мгновенно отправляет сигналы.</p>
+          <div class="tags"><span>AsyncIO</span><span>WebSocket</span><span>Redis</span><span>API</span></div>
+        </article>
+        <article class="project-card">
+          <span class="project-number">03</span>
+          <h3>Community Core</h3>
+          <p>Система управления сообществом с модерацией, подписками, реферальной механикой и аналитикой.</p>
+          <div class="tags"><span>Telegram API</span><span>SQLAlchemy</span><span>Docker</span></div>
+        </article>
+        <article class="project-card">
+          <span class="project-number">04</span>
+          <h3>Workflow Engine</h3>
+          <p>Автоматизация рутинных операций: обработка данных, интеграции сервисов и отчёты по расписанию.</p>
+          <div class="tags"><span>FastAPI</span><span>Celery</span><span>REST</span><span>Linux</span></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="skills-wrap">
+        <div>
+          <div class="section-label">Навыки</div>
+          <h2>Инструменты для результата.</h2>
+        </div>
+        <div class="skill-list">
+          <div class="skill-row"><span class="num">01</span><span class="name">Python & AsyncIO</span><span class="note">BACKEND</span></div>
+          <div class="skill-row"><span class="num">02</span><span class="name">Telegram Bot API</span><span class="note">PRODUCT</span></div>
+          <div class="skill-row"><span class="num">03</span><span class="name">FastAPI & REST</span><span class="note">API</span></div>
+          <div class="skill-row"><span class="num">04</span><span class="name">PostgreSQL & Redis</span><span class="note">DATA</span></div>
+          <div class="skill-row"><span class="num">05</span><span class="name">Docker & Linux</span><span class="note">DEPLOY</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="section-label" style="justify-content:center">Контакты</div>
+      <h2>Есть задача? Давайте обсудим.</h2>
+      <p class="contact-copy">Расскажите о проекте — отвечу и предложу понятный план реализации.</p>
+      <a class="contact-link" href="mailto:"></a>
+    </section>
+  </main>
+
+  <footer><span>© 2026</span><span>PYTHON · TELEGRAM · AUTOMATION</span></footer>
+  <noscript><div class="noscript">Для интерактивной 3D-сцены необходимо включить JavaScript.</div></noscript>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+
+    const canvas = document.querySelector('#space');
+    const hint = document.querySelector('#hint');
+    const mobile = matchMedia('(max-width: 760px)').matches;
+    const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: !mobile, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+    renderer.setSize(innerWidth, innerHeight, false);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020207);
+    const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, .1, 250);
+    camera.position.set(0, 6.8, 17);
+
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+    controls.dampingFactor = .05;
+    controls.minDistance = 8;
+    controls.maxDistance = 60;
+    controls.minPolarAngle = 0;
+    controls.maxPolarAngle = Math.PI;
+    controls.autoRotate = !reducedMotion;
+    controls.autoRotateSpeed = .3;
+    controls.enablePan = false;
+
+    const clock = new THREE.Clock();
+    const blackHole = new THREE.Group();
+    blackHole.rotation.z = -.08;
+    scene.add(blackHole);
+
+    // Event horizon: opaque core plus a slightly larger soft absorbing shell.
+    const core = new THREE.Mesh(
+      new THREE.SphereGeometry(2.08, mobile ? 48 : 80, mobile ? 32 : 56),
+      new THREE.MeshBasicMaterial({ color: 0x000000 })
+    );
+    core.renderOrder = 4;
+    blackHole.add(core);
+
+    const shadowMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.BackSide,
+      blending: THREE.NormalBlending,
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          vec4 mv = modelViewMatrix * vec4(position, 1.0);
+          vNormal = normalize(normalMatrix * normal);
+          vView = normalize(-mv.xyz);
+          gl_Position = projectionMatrix * mv;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vView;
+        void main() {
+          float rim = 1.0 - abs(dot(vNormal, vView));
+          float alpha = smoothstep(0.05, 0.92, rim) * 0.52;
+          gl_FragColor = vec4(0.0, 0.0, 0.008, alpha);
+        }
+      `
+    });
+    const shadowShell = new THREE.Mesh(new THREE.SphereGeometry(2.25, 64, 40), shadowMaterial);
+    shadowShell.renderOrder = 3;
+    blackHole.add(shadowShell);
+
+    const diskUniforms = {
+      uTime: { value: 0 },
+      uDim: { value: 1 },
+      uCamera: { value: camera.position.clone() }
+    };
+    const diskMaterial = new THREE.ShaderMaterial({
+      uniforms: diskUniforms,
+      side: THREE.DoubleSide,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      vertexShader: `
+        varying vec2 vUv;
+        varying vec3 vWorld;
+        void main() {
+          vUv = uv;
+          vec4 world = modelMatrix * vec4(position, 1.0);
+          vWorld = world.xyz;
+          gl_Position = projectionMatrix * viewMatrix * world;
+        }
+      `,
+      fragmentShader: `
+        precision highp float;
+        uniform float uTime;
+        uniform float uDim;
+        uniform vec3 uCamera;
+        varying vec2 vUv;
+        varying vec3 vWorld;
+
+        float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+        float noise(vec2 p) {
+          vec2 i = floor(p), f = fract(p);
+          f = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1,0)), f.x),
+                     mix(hash(i + vec2(0,1)), hash(i + vec2(1,1)), f.x), f.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0, a = 0.55;
+          mat2 r = mat2(.8, -.6, .6, .8);
+          for (int i = 0; i < 5; i++) { v += a * noise(p); p = r * p * 2.03 + 17.1; a *= .5; }
+          return v;
+        }
+        void main() {
+          vec2 p = vUv - .5;
+          float radial = length(p) * 2.0;
+          float radius = mix(2.6, 7.0, radial);
+          float angle = atan(p.y, p.x);
+          float differential = uTime * (2.25 / (radius * .55));
+          vec2 flow = vec2(angle * 3.6 - differential, radial * 11.0);
+          float turbulence = fbm(flow + vec2(fbm(flow * .58), 0.0));
+          float filaments = pow(.5 + .5 * sin(angle * 23.0 - differential * 6.0 + turbulence * 7.0), 2.0);
+          float density = smoothstep(.0, .1, radial) * smoothstep(1.0, .82, radial);
+          density *= mix(.42, 1.35, turbulence) * mix(.52, 1.0, filaments);
+
+          float innerGlow = pow(1.0 - radial, 2.25);
+          vec3 hot = vec3(1.0, .91, .77);
+          vec3 blueWhite = vec3(.68, .83, 1.0);
+          vec3 amber = vec3(1.0, .29, .035);
+          vec3 color = mix(mix(hot, blueWhite, innerGlow), amber, smoothstep(.28, 1.0, radial));
+
+          vec3 viewDir = normalize(uCamera - vWorld);
+          vec3 tangent = normalize(vec3(-p.y, p.x, 0.0));
+          tangent = normalize(mat3(modelMatrix) * tangent);
+          float doppler = dot(tangent, viewDir);
+          float boost = mix(.48, 2.75, smoothstep(-1.0, 1.0, doppler));
+          float pulse = .93 + .07 * sin(uTime * 2.0 + turbulence * 8.0);
+          float alpha = density * (.38 + innerGlow * 1.3) * uDim;
+          gl_FragColor = vec4(color * boost * pulse * alpha, alpha);
+        }
+      `
+    });
+
+    const disk = new THREE.Mesh(new THREE.RingGeometry(2.6, 7, 256, 8), diskMaterial);
+    disk.rotation.x = 1.25;
+    disk.rotation.z = -.16;
+    disk.renderOrder = 2;
+    blackHole.add(disk);
+
+    // Camera-facing photon ring stays visible as the view orbits.
+    const photonMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      side: THREE.DoubleSide,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uDim: diskUniforms.uDim },
+      vertexShader: `varying vec2 vUv; void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `
+        uniform float uTime; uniform float uDim; varying vec2 vUv;
+        void main(){
+          float a=.78+.22*sin(vUv.x*50.+uTime*3.);
+          vec3 c=mix(vec3(.55,.77,1.),vec3(1.,.55,.18),vUv.x);
+          gl_FragColor=vec4(c*2.6*a*uDim,a*uDim);
+        }
+      `
+    });
+    const photonRing = new THREE.Mesh(new THREE.RingGeometry(2.16, 2.23, 256), photonMaterial);
+    photonRing.renderOrder = 6;
+    scene.add(photonRing);
+
+    // Procedural star field with individual sizes and subtle twinkle.
+    const starCount = mobile ? 3500 : 8000;
+    const starPositions = new Float32Array(starCount * 3);
+    const starSizes = new Float32Array(starCount);
+    const starSeeds = new Float32Array(starCount);
+    for (let i = 0; i < starCount; i++) {
+      const radius = 44 + Math.random() * 105;
+      const theta = Math.random() * Math.PI * 2;
+      const phi = Math.acos(2 * Math.random() - 1);
+      starPositions[i * 3] = radius * Math.sin(phi) * Math.cos(theta);
+      starPositions[i * 3 + 1] = radius * Math.cos(phi);
+      starPositions[i * 3 + 2] = radius * Math.sin(phi) * Math.sin(theta);
+      starSizes[i] = .35 + Math.pow(Math.random(), 4) * 2.8;
+      starSeeds[i] = Math.random() * 20;
+    }
+    const starsGeometry = new THREE.BufferGeometry();
+    starsGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    starsGeometry.setAttribute('aSize', new THREE.BufferAttribute(starSizes, 1));
+    starsGeometry.setAttribute('aSeed', new THREE.BufferAttribute(starSeeds, 1));
+    const starsMaterial = new THREE.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 }, uPixelRatio: { value: Math.min(devicePixelRatio, 2) } },
+      vertexShader: `
+        attribute float aSize; attribute float aSeed; uniform float uTime; uniform float uPixelRatio;
+        varying float vBrightness;
+        void main(){
+          vec4 mv=modelViewMatrix*vec4(position,1.);
+          float twinkle=.75+.25*sin(uTime*(.55+fract(aSeed)*1.1)+aSeed*6.283);
+          gl_PointSize=aSize*uPixelRatio*twinkle*(90./-mv.z);
+          gl_PointSize=clamp(gl_PointSize,.45,5.5);
+          vBrightness=twinkle;
+          gl_Position=projectionMatrix*mv;
+        }
+      `,
+      fragmentShader: `
+        varying float vBrightness;
+        void main(){
+          vec2 p=gl_PointCoord-.5; float d=length(p);
+          float a=smoothstep(.5,.04,d)*vBrightness;
+          vec3 c=mix(vec3(.55,.68,1.),vec3(1.,.82,.63),gl_PointCoord.x);
+          gl_FragColor=vec4(c*a,a);
+        }
+      `
+    });
+    const stars = new THREE.Points(starsGeometry, starsMaterial);
+    scene.add(stars);
+
+    // A large inside-out sphere supplies a very subtle procedural nebula.
+    const nebulaMaterial = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      uniforms: { uTime: { value: 0 } },
+      vertexShader: `varying vec3 vP;void main(){vP=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `
+        varying vec3 vP; uniform float uTime;
+        float h(vec3 p){return fract(sin(dot(p,vec3(17.1,113.5,27.7)))*43758.5);}
+        float n(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h(i),h(i+vec3(1,0,0)),f.x),mix(h(i+vec3(0,1,0)),h(i+vec3(1,1,0)),f.x),f.y),mix(mix(h(i+vec3(0,0,1)),h(i+vec3(1,0,1)),f.x),mix(h(i+vec3(0,1,1)),h(i+vec3(1,1,1)),f.x),f.y),f.z);}
+        void main(){float f=n(vP*3.)*.6+n(vP*7.)*.25;float band=pow(max(0.,1.-abs(vP.y*.9+sin(vP.x*4.)*.18)),4.);vec3 c=mix(vec3(.06,.03,.15),vec3(.12,.035,.018),f);gl_FragColor=vec4(c,band*f*.24);}
+      `
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(115, mobile ? 32 : 64, 32), nebulaMaterial));
+
+    const composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+    composer.addPass(new RenderPass(scene, camera));
+
+    // Screen-space gravitational lensing bends the whole scene around the projected singularity.
+    const lensPass = new ShaderPass({
+      uniforms: {
+        tDiffuse: { value: null },
+        uCenter: { value: new THREE.Vector2(.5, .5) },
+        uAspect: { value: innerWidth / innerHeight },
+        uStrength: { value: .021 },
+        uRadius: { value: .255 }
+      },
+      vertexShader: `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `
+        uniform sampler2D tDiffuse; uniform vec2 uCenter; uniform float uAspect; uniform float uStrength; uniform float uRadius;
+        varying vec2 vUv;
+        void main(){
+          vec2 delta=vUv-uCenter; delta.x*=uAspect;
+          float r=max(length(delta),.025);
+          float influence=1.-smoothstep(uRadius,uRadius*2.8,r);
+          float bend=uStrength*influence/(r*r+.018);
+          vec2 warped=delta*(1.+bend); warped.x/=uAspect;
+          vec2 uv=uCenter+warped;
+          float ca=.0016*influence;
+          vec2 radialDir=delta/max(length(delta),.0001);
+          float red=texture2D(tDiffuse,uv+radialDir*ca).r;
+          float green=texture2D(tDiffuse,uv).g;
+          float blue=texture2D(tDiffuse,uv-radialDir*ca).b;
+          float mask=smoothstep(.018,.038,r);
+          gl_FragColor=vec4(vec3(red,green,blue)*mask,1.);
+        }
+      `
+    });
+    composer.addPass(lensPass);
+
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(innerWidth, innerHeight),
+      mobile ? .82 : 1.2,
+      .5,
+      .15
+    );
+    composer.addPass(bloomPass);
+
+    const projectedCenter = new THREE.Vector3();
+    let running = !document.hidden;
+    let animationFrame = 0;
+    let sceneTime = 0;
+    let lastInteraction = -Infinity;
+    let interacted = false;
+
+    function registerInteraction() {
+      lastInteraction = performance.now();
+      controls.autoRotate = false;
+      if (!interacted) {
+        interacted = true;
+        hint.classList.add('hidden');
+      }
+    }
+    controls.addEventListener('start', registerInteraction);
+    canvas.addEventListener('wheel', registerInteraction, { passive: true });
+
+    function onResize() {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(devicePixelRatio, mobile ? 1.5 : 2));
+      renderer.setSize(innerWidth, innerHeight, false);
+      composer.setSize(innerWidth, innerHeight);
+      lensPass.uniforms.uAspect.value = camera.aspect;
+    }
+    addEventListener('resize', onResize, { passive: true });
+
+    document.addEventListener('visibilitychange', () => {
+      running = !document.hidden;
+      if (!running) {
+        cancelAnimationFrame(animationFrame);
+        clock.stop();
+      } else {
+        clock.start();
+        animate();
+      }
+    });
+
+    function animate() {
+      if (!running) return;
+      animationFrame = requestAnimationFrame(animate);
+      sceneTime += Math.min(clock.getDelta(), .05);
+      const elapsed = sceneTime;
+
+      if (!reducedMotion && performance.now() - lastInteraction > 4000) controls.autoRotate = true;
+      controls.update();
+
+      const scrollProgress = Math.min(scrollY / Math.max(innerHeight, 1), 1.5);
+      controls.target.y = THREE.MathUtils.lerp(controls.target.y, -scrollProgress * .25, .035);
+      camera.fov = THREE.MathUtils.lerp(camera.fov, 48 + scrollProgress * 5.5, .035);
+      camera.updateProjectionMatrix();
+      diskUniforms.uDim.value = THREE.MathUtils.lerp(diskUniforms.uDim.value, 1 - scrollProgress * .34, .04);
+      diskUniforms.uCamera.value.copy(camera.position);
+
+      diskUniforms.uTime.value = elapsed;
+      photonMaterial.uniforms.uTime.value = elapsed;
+      starsMaterial.uniforms.uTime.value = elapsed;
+      nebulaMaterial.uniforms.uTime.value = elapsed;
+      photonRing.quaternion.copy(camera.quaternion);
+      stars.rotation.y = elapsed * .003;
+
+      projectedCenter.setFromMatrixPosition(blackHole.matrixWorld).project(camera);
+      lensPass.uniforms.uCenter.value.set(projectedCenter.x * .5 + .5, projectedCenter.y * .5 + .5);
+      composer.render();
+    }
+    animate();
+  </script>
+</body>
+</html>
